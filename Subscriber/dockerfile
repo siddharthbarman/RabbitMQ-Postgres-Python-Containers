@@ -1,0 +1,11 @@
+FROM python:3.12-bookworm
+WORKDIR /app
+COPY requirements.txt subscriber.py ./
+RUN pip install -r requirements.txt
+ENV RMQ_HOST=localhost 
+ENV RMQ_PORT=5672 
+ENV RMQ_USER=mquser 
+ENV RMQ_PASS=password123 
+ENV RMQ_QUEUE=test 
+ENV PROCESS_DELAY=5
+CMD ["python", "subscriber.py", "--from-env"]

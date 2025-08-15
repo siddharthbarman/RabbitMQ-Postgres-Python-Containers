@@ -1,0 +1,32 @@
+services:
+  subscriber:    
+    depends_on:
+      rabbit:
+        condition: service_healthy
+    image: rmqsubscriber
+    container_name: subscriber
+    restart: no    
+    environment:
+      RMQ_HOST: rabbit 
+      RMQ_PORT: 5672 
+      RMQ_USER: mquser
+      RMQ_PASS: password123 
+      RMQ_QUEUE: test 
+      PROCESS_DELAY: 5
+      PYTHONUNBUFFERED: 1
+
+  rabbit:
+    image: rabbitmq:3-management
+    container_name: rabbit
+    restart: no
+    ports:
+      - "5672:5672" 
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=mquser
+      - RABBITMQ_DEFAULT_PASS=password123
+    healthcheck:
+      test: [ "CMD", "rabbitmqctl", "status"]
+      interval: 5s
+      timeout: 20s
+      retries: 5
